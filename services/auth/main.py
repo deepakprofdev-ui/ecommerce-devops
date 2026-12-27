@@ -45,15 +45,37 @@ def register(user: User):
         raise HTTPException(409, "Email already registered")
     return {"message": "registered"}
 
+
 @app.post("/login")
 def login(user: User):
     with psycopg.connect(DB) as conn:
-        row = conn.execute("SELECT password_hash FROM users WHERE email = %s", (user.email.lower(),)).fetchone()
-    if not row or not bcrypt.checkpw(password_bytes(user.password), row[0].encode()):
+        row = conn.execute(
+            "SELECT password_hash FROM users WHERE email = %s",
+            (user.email.lower(),)
+        ).fetchone()
+
+    if not row or not bcrypt.checkpw(
+        password_bytes(user.password),
+        row[0].encode()
+    ):
         raise HTTPException(401, "Invalid email or password")
-        expires = datetime.now(timezone.utc) + timedelta(minutes=30)
-    token = jwt.encode({"sub": user.email.lower(), "exp": expires}, SECRET, algorithm="HS256")
-    return {"access_token": token, "token_type": "bearer"}
+
+    expires = datetime.now(timezone.utc) + timedelta(minutes=30)
+
+    token = jwt.encode(
+        {
+            "sub": user.email.lower(),
+            "exp": expires
+        },
+        SECRET,
+        algorithm="HS256"
+    )
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
+    }
+
 
 @app.get("/me")
 def me(creds: HTTPAuthorizationCredentials = Depends(bearer)):
