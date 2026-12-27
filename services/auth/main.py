@@ -4,8 +4,14 @@ import bcrypt
 import psycopg
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
+from datetime import datetime, timedelta, timezone
+import jwt
+from fastapi import Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 DB = os.environ["DATABASE_URL"]
+SECRET = os.environ["JWT_SECRET"]
+bearer = HTTPBearer()
 
 @asynccontextmanager
 async def lifespan(app):
@@ -45,4 +51,14 @@ def login(user: User):
         row = conn.execute("SELECT password_hash FROM users WHERE email = %s", (user.email.lower(),)).fetchone()
     if not row or not bcrypt.checkpw(password_bytes(user.password), row[0].encode()):
         raise HTTPException(401, "Invalid email or password")
-    return {"message": "login successful"}
+        expires = datetime.now(timezone.utc) + timedelta(minutes=30)
+    token = jwt.encode({"sub": user.email.lower(), "exp": expires}, SECRET, algorithm="HS256")
+    return {"access_token": token, "token_type": "bearer"}
+
+@app.get("/me")
+def me(creds: HTTPAuthorizationCredentials = Depends(bearer)):
+    try:
+        data = jwt.decode(creds.credentials, SECRET, algorithms=["HS256"])
+    except jwt.InvalidTokenError:
+        raise HTTPException(401, "Invalid or expired token")
+    return {"email": data["sub"]}
