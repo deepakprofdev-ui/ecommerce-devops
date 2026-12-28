@@ -1,13 +1,13 @@
 import os
 from contextlib import asynccontextmanager
-import bcrypt
-import psycopg
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
 from datetime import datetime, timedelta, timezone
+
+import bcrypt
 import jwt
-from fastapi import Depends
+import psycopg
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from pydantic import BaseModel, Field
 
 DB = os.environ["DATABASE_URL"]
 SECRET = os.environ["JWT_SECRET"]

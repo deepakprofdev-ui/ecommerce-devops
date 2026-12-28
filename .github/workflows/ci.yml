@@ -1,0 +1,38 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_PROJECT_NAME: shop
+    steps:
+      - uses: actions/checkout@v6
+      - name: Lint
+        run: pipx run ruff check services
+      - name: Create test secrets
+        run: printf 'POSTGRES_PASSWORD=ci-only\nJWT_SECRET=%s\n' "$(openssl rand -hex 32)" > .env
+      - name: Build and start
+        run: |
+          docker compose up --build -d
+          for port in 8000 8001 8002; do
+            curl -fsS --retry 10 --retry-delay 3 --retry-all-errors http://localhost:$port/health
+          done
+      - name: Test
+        run: |
+          for s in auth product order; do
+            docker compose run --rm $s pytest -q
+          done
+      - name: Scan auth
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with: {image-ref: shop-auth, severity: CRITICAL, ignore-unfixed: true, exit-code: '1'}
+      - name: Scan product
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with: {image-ref: shop-product, severity: CRITICAL, ignore-unfixed: true, exit-code: '1'}
+      - name: Scan order
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with: {image-ref: shop-order, severity: CRITICAL, ignore-unfixed: true, exit-code: '1'}
