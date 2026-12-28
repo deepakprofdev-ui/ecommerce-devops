@@ -1,0 +1,3 @@
+env:
+  - name: PRODUCT_URL
+    value: http://product:8000
