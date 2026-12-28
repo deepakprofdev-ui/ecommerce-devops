@@ -32,6 +32,19 @@ services:
     depends_on:
       db:
         condition: service_healthy
+  order:
+    build: ./services/order
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+      JWT_SECRET: ${JWT_SECRET}
+      PRODUCT_URL: http://product:8000
+    ports:
+      - "8002:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      product:
+        condition: service_started
 
 volumes:
   pgdata:
