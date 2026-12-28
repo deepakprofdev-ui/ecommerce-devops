@@ -1,17 +1,20 @@
 import os
 from contextlib import asynccontextmanager
+
 import httpx
 import jwt
 import psycopg
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg.rows import dict_row
-from fastapi import FastAPI, HTTPException, Depends
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel, Field
 
 DB = os.environ["DATABASE_URL"]
 SECRET = os.environ["JWT_SECRET"]
 PRODUCT_URL = os.environ["PRODUCT_URL"]
+
 bearer = HTTPBearer()
+auth_dependency = Depends(bearer)
 
 def connect():
     return psycopg.connect(DB, row_factory=dict_row)
@@ -28,7 +31,7 @@ class Order(BaseModel):
     product_id: int = Field(gt=0)
     quantity: int = Field(gt=0, le=100)
 
-def current_user(creds: HTTPAuthorizationCredentials = Depends(bearer)):
+def current_user(creds: HTTPAuthorizationCredentials = auth_dependency):
     try:
         return jwt.decode(creds.credentials, SECRET, algorithms=["HS256"])["sub"]
     except jwt.InvalidTokenError:

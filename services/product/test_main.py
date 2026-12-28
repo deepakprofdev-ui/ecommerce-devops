@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
 from main import app
 
+
 def test_list_products():
     with TestClient(app) as client:
         assert client.get("/products").status_code == 200

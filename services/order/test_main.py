@@ -1,7 +1,7 @@
 import httpx
 import jwt
 from fastapi.testclient import TestClient
-from main import app, SECRET, PRODUCT_URL
+from main import PRODUCT_URL, SECRET, app
 
 headers = {"Authorization": "Bearer " + jwt.encode({"sub": "test@test.com"}, SECRET, algorithm="HS256")}
 

@@ -1,6 +1,8 @@
 from uuid import uuid4
+
 from fastapi.testclient import TestClient
 from main import app
+
 
 def test_register_login_me():
     user = {"email": f"{uuid4()}@test.com", "password": "password123"}

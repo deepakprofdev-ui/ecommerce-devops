@@ -1,17 +1,19 @@
 import os
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import bcrypt
 import jwt
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
 DB = os.environ["DATABASE_URL"]
 SECRET = os.environ["JWT_SECRET"]
+
 bearer = HTTPBearer()
+auth_dependency = Depends(bearer)
 
 @asynccontextmanager
 async def lifespan(app):
@@ -60,7 +62,7 @@ def login(user: User):
     ):
         raise HTTPException(401, "Invalid email or password")
 
-    expires = datetime.now(timezone.utc) + timedelta(minutes=30)
+    expires = datetime.now(UTC) + timedelta(minutes=30)
 
     token = jwt.encode(
         {
@@ -78,7 +80,7 @@ def login(user: User):
 
 
 @app.get("/me")
-def me(creds: HTTPAuthorizationCredentials = Depends(bearer)):
+def me(creds: HTTPAuthorizationCredentials = auth_dependency):
     try:
         data = jwt.decode(creds.credentials, SECRET, algorithms=["HS256"])
     except jwt.InvalidTokenError:
