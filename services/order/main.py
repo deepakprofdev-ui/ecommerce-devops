@@ -1,5 +1,6 @@
 import os
 from contextlib import asynccontextmanager
+from prometheus_fastapi_instrumentator import Instrumentator
 
 import httpx
 import jwt
@@ -26,6 +27,7 @@ async def lifespan(app):
     yield
 
 app = FastAPI(lifespan=lifespan)
+Instrumentator().instrument(app).expose(app)
 
 class Order(BaseModel):
     product_id: int = Field(gt=0)

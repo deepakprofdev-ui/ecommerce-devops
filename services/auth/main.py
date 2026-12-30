@@ -1,6 +1,7 @@
 import os
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
+from prometheus_fastapi_instrumentator import Instrumentator
 
 import bcrypt
 import jwt
@@ -22,6 +23,7 @@ async def lifespan(app):
     yield
 
 app = FastAPI(lifespan=lifespan)
+Instrumentator().instrument(app).expose(app)
 
 class User(BaseModel):
     email: str = Field(min_length=3, max_length=254)

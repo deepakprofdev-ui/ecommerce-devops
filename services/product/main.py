@@ -1,5 +1,6 @@
 import os
 from contextlib import asynccontextmanager
+from prometheus_fastapi_instrumentator import Instrumentator
 
 import jwt
 import psycopg
@@ -24,6 +25,7 @@ async def lifespan(app):
     yield
 
 app = FastAPI(lifespan=lifespan)
+Instrumentator().instrument(app).expose(app)
 
 class Product(BaseModel):
     name: str = Field(min_length=1, max_length=100)
