@@ -1,13 +1,13 @@
 import os
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
-from prometheus_fastapi_instrumentator import Instrumentator
 
 import bcrypt
 import jwt
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from prometheus_fastapi_instrumentator import Instrumentator
 from pydantic import BaseModel, Field
 
 DB = os.environ["DATABASE_URL"]
