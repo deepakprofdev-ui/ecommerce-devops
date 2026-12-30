@@ -11,7 +11,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: shop-{{ .Release.Name }}:latest
+          image: {{ .Values.registry }}shop-{{ .Release.Name }}:latest
           imagePullPolicy: IfNotPresent
           ports: [{containerPort: 8000}]
           envFrom:
